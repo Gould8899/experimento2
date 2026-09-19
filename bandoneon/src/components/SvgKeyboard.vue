@@ -66,6 +66,28 @@ type PdfLabel = {
   y: number;
 };
 
+type ExportBounds = {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+};
+
+function exportBounds(): ExportBounds | null {
+  if (!svgEl.value) return null;
+
+  const bounds = svgEl.value.getBBox();
+  if (bounds.width === 0 || bounds.height === 0) return null;
+
+  const strokePadding = 1;
+  return {
+    height: bounds.height + strokePadding * 2,
+    width: bounds.width + strokePadding * 2,
+    x: bounds.x - strokePadding,
+    y: bounds.y - strokePadding,
+  };
+}
+
 function pdfColor(value: string): [number, number, number] {
   const channels = pdfCompatibleColor(value).match(/\d+/g)?.map(Number);
   if (!channels || channels.length < 3) return [0, 0, 0];
@@ -287,13 +309,20 @@ const downloadBlob = (blob: Blob, filename: string) => {
 };
 
 const downloadPdf = async (filename: string) => {
+  const bounds = exportBounds();
   const labels = collectPdfLabels();
   const exportData = prepareExportSvg(true);
-  if (!exportData) return;
+  if (!bounds || !exportData) return;
 
   exportData.exportSvg.querySelectorAll('text').forEach((text) => {
     text.remove();
   });
+  exportData.exportSvg.setAttribute(
+    'viewBox',
+    `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`,
+  );
+  exportData.exportSvg.setAttribute('width', String(bounds.width));
+  exportData.exportSvg.setAttribute('height', String(bounds.height));
 
   const [{ jsPDF }, { svg2pdf }] = await Promise.all([
     import('jspdf'),
@@ -301,15 +330,15 @@ const downloadPdf = async (filename: string) => {
   ]);
   const pdf = new jsPDF({
     compress: true,
-    format: [exportData.exportWidth, exportData.exportHeight],
+    format: [bounds.width, bounds.height],
     orientation:
-      exportData.exportWidth > exportData.exportHeight ? 'landscape' : 'portrait',
+      bounds.width > bounds.height ? 'landscape' : 'portrait',
     unit: 'pt',
   });
 
   await svg2pdf(exportData.exportSvg, pdf, {
-    height: exportData.exportHeight,
-    width: exportData.exportWidth,
+    height: bounds.height,
+    width: bounds.width,
     x: 0,
     y: 0,
   });
@@ -317,7 +346,7 @@ const downloadPdf = async (filename: string) => {
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(label.fontSize);
     pdf.setTextColor(...label.color);
-    pdf.text(label.text, label.x, label.y, {
+    pdf.text(label.text, label.x - bounds.x, label.y - bounds.y, {
       align: 'center',
       baseline: 'middle',
     });
