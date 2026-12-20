@@ -17,6 +17,9 @@ function resolveGithubPagesBase() {
 
 export default defineConfig(() => ({
   base: process.env.GITHUB_ACTIONS === 'true' ? resolveGithubPagesBase() : '/',
+  optimizeDeps: {
+    include: ['jszip', 'jspdf', 'svg2pdf.js'],
+  },
   plugins: [
     tailwindcss(),
     VueRouter(),
