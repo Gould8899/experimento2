@@ -10,6 +10,7 @@ type ExportFilenameOptions = {
   scaleType: string | null;
   isModified: boolean;
   preferFlats: boolean;
+  includeAccidentals?: boolean;
   format?: 'pdf' | 'png' | 'svg';
 };
 
@@ -45,13 +46,17 @@ export function buildKeyboardExportFilename({
   scaleType,
   isModified,
   preferFlats,
+  includeAccidentals = true,
   format = 'png',
 }: ExportFilenameOptions) {
   const segments = [
     sideNames[side] ?? slugifyToken(side),
     directionNames[direction] ?? slugifyToken(direction),
-    preferFlats ? 'bemoles' : 'sostenidos',
   ];
+
+  if (includeAccidentals) {
+    segments.push(preferFlats ? 'bemoles' : 'sostenidos');
+  }
 
   if (tonic) segments.push(slugifyToken(tonic));
   if (chordType) segments.push(slugifyToken(chordType));

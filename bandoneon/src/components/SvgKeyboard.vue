@@ -309,10 +309,15 @@ const downloadBlob = (blob: Blob, filename: string) => {
 };
 
 const downloadPdf = async (filename: string) => {
+  const blob = await exportPdfBlob();
+  if (blob) downloadBlob(blob, filename);
+};
+
+const exportPdfBlob = async () => {
   const bounds = exportBounds();
   const labels = collectPdfLabels();
   const exportData = prepareExportSvg(true);
-  if (!bounds || !exportData) return;
+  if (!bounds || !exportData) return null;
 
   exportData.exportSvg.querySelectorAll('text').forEach((text) => {
     text.remove();
@@ -351,10 +356,10 @@ const downloadPdf = async (filename: string) => {
       baseline: 'middle',
     });
   });
-  downloadBlob(pdf.output('blob'), filename);
+  return pdf.output('blob');
 };
 
-defineExpose({ download, downloadPdf, downloadSvg });
+defineExpose({ download, downloadPdf, downloadSvg, exportPdfBlob });
 </script>
 
 <style scoped>

@@ -187,6 +187,22 @@
           {{ t('save_pdf') }}
         </Button>
         <Button
+          :disabled="exportingCollection"
+          class="w-full"
+          :title="t('save_pdf_collection')"
+          @click.prevent="emit('downloadPdfCollection')"
+        >
+          {{ exportingCollection ? t('exporting_collection') : t('save_pdf_collection') }}
+        </Button>
+        <Button
+          :disabled="exportingBlankKeyboards"
+          class="w-full"
+          :title="t('save_blank_keyboards')"
+          @click.prevent="emit('downloadBlankKeyboards')"
+        >
+          {{ exportingBlankKeyboards ? t('exporting_collection') : t('save_blank_keyboards') }}
+        </Button>
+        <Button
           :aria-pressed="soundMode === 'sustain'"
           :title="t('sound_sustain')"
           class="w-full"
@@ -225,21 +241,27 @@ withDefaults(
     resetShortcut?: string;
     resetSearchShortcut?: string;
     actionsHint?: string;
+    exportingCollection?: boolean;
+    exportingBlankKeyboards?: boolean;
   }>(),
   {
     compact: false,
     canReset: false,
-    showScaleGuides: true,
+    showScaleGuides: false,
     resetTitle: undefined,
     resetShortcut: undefined,
     resetSearchShortcut: undefined,
     actionsHint: undefined,
+    exportingCollection: false,
+    exportingBlankKeyboards: false,
   },
 );
 
 const emit = defineEmits<{
   downloadPng: [];
   downloadPdf: [];
+  downloadPdfCollection: [];
+  downloadBlankKeyboards: [];
   downloadSvg: [];
   reset: [];
   resetSearch: [];

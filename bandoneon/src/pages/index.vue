@@ -42,7 +42,11 @@
             @reset-search="onResetSearch"
             @download-png="onDownload('png')"
             @download-pdf="onDownload('pdf')"
+            @download-pdf-collection="onDownloadPdfCollection"
+            @download-blank-keyboards="onDownloadBlankKeyboards"
             @download-svg="onDownload('svg')"
+            :exporting-collection="exportingPdfCollection"
+            :exporting-blank-keyboards="exportingBlankKeyboards"
             @toggle-scale-guides="setScaleGuidesVisibility"
           />
         </section>
@@ -96,6 +100,7 @@
                     :x="x"
                     :y="y"
                     :tonal="tonal"
+                    :label="blankKeyboardExport ? '' : keyboardNoteLabel(tonal)"
                     :color="color(tonal)"
                     :label-rotation="labelRotation"
                     @start="(options) => onBandoneonStart(tonal, options)"
@@ -299,6 +304,9 @@ useHead({
 const { playNote, stopAll, stopNote } = useSynth();
 
 const keyboardEl = ref<typeof SvgKeyboard>();
+const exportingPdfCollection = ref(false);
+const exportingBlankKeyboards = ref(false);
+const blankKeyboardExport = ref(false);
 const bandoneonPanelEl = ref<HTMLDivElement | null>(null);
 const staffPanelEl = ref<HTMLDivElement | null>(null);
 const pianoPanelEl = ref<HTMLDivElement | null>(null);
@@ -454,6 +462,17 @@ const harmonicFilterActive = computed(
 const allPitchClassesActive = computed(
   () => harmonicFilterActive.value && harmonicPitchClasses.value.size === 12,
 );
+
+function keyboardNoteLabel(note: string) {
+  const pitch = Note.get(note);
+  if (pitch.empty) return null;
+
+  if (scaleType.value === 'white-keys' && pitch.acc !== '') return '';
+  if (scaleType.value === 'black-keys' && pitch.acc === '') return '';
+
+  return null;
+}
+
 const currentHandNotes = computed(() =>
   getInstrumentNotesForSide(instrument.value, currentHand.value),
 );
@@ -549,6 +568,168 @@ const onDownload = (format: 'pdf' | 'png' | 'svg') => {
     keyboardEl.value?.download(filename);
   }
 };
+
+async function onDownloadPdfCollection() {
+  if (exportingPdfCollection.value || !keyboardEl.value) return;
+
+  exportingPdfCollection.value = true;
+  const originalState = {
+    chordType: chordType.value,
+    direction: direction.value,
+    scaleType: scaleType.value,
+    showEnharmonics: showEnharmonics.value,
+    side: side.value,
+    tonic: tonic.value,
+  };
+
+  try {
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    const variants = [
+      {
+        includeAccidentals: false,
+        preferFlats: false,
+        scaleName: 'white-keys',
+        scaleType: 'white-keys',
+      },
+      {
+        includeAccidentals: true,
+        preferFlats: true,
+        scaleName: 'black-keys',
+        scaleType: 'black-keys',
+      },
+      {
+        includeAccidentals: true,
+        preferFlats: false,
+        scaleName: 'black-keys',
+        scaleType: 'black-keys',
+      },
+      {
+        includeAccidentals: true,
+        preferFlats: true,
+        scaleName: 'sin-escala',
+        scaleType: null,
+      },
+      {
+        includeAccidentals: true,
+        preferFlats: false,
+        scaleName: 'sin-escala',
+        scaleType: null,
+      },
+    ] as const;
+
+    for (const variant of variants) {
+      for (const batchSide of ['right', 'left'] as const) {
+        for (const batchDirection of ['open', 'close'] as const) {
+          store.side = batchSide;
+          store.direction = batchDirection;
+          store.showEnharmonics = variant.preferFlats;
+          store.tonic = null;
+          store.chordType = null;
+          store.scaleType = variant.scaleType;
+          await nextTick();
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+          const pdf = await keyboardEl.value?.exportPdfBlob();
+          if (!pdf) continue;
+
+          const filename = buildKeyboardExportFilename({
+            instrument: instrument.value,
+            side: batchSide,
+            direction: batchDirection,
+            tonic: null,
+            chordType: null,
+            scaleType: variant.scaleName,
+            isModified: false,
+            preferFlats: variant.preferFlats,
+            includeAccidentals: variant.includeAccidentals,
+            format: 'pdf',
+          });
+          zip.file(filename, pdf);
+        }
+      }
+    }
+
+    const archive = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(archive);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'coleccion-bandoneon-pdf.zip';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  } finally {
+    store.side = originalState.side;
+    store.direction = originalState.direction;
+    store.showEnharmonics = originalState.showEnharmonics;
+    store.tonic = originalState.tonic;
+    store.chordType = originalState.chordType;
+    store.scaleType = originalState.scaleType;
+    exportingPdfCollection.value = false;
+  }
+}
+
+async function onDownloadBlankKeyboards() {
+  if (exportingBlankKeyboards.value || !keyboardEl.value) return;
+
+  exportingBlankKeyboards.value = true;
+  const originalState = {
+    chordType: chordType.value,
+    direction: direction.value,
+    scaleType: scaleType.value,
+    showColors: showColors.value,
+    showEnharmonics: showEnharmonics.value,
+    showScaleGuides: showScaleGuides.value,
+    side: side.value,
+    tonic: tonic.value,
+  };
+
+  try {
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    blankKeyboardExport.value = true;
+    store.direction = 'open';
+    store.tonic = null;
+    store.chordType = null;
+    store.scaleType = null;
+    store.showColors = false;
+    showScaleGuides.value = false;
+
+    for (const batchSide of ['left', 'right'] as const) {
+      store.side = batchSide;
+      await nextTick();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+      const pdf = await keyboardEl.value?.exportPdfBlob();
+      if (pdf) {
+        const sideName = batchSide === 'left' ? 'izquierda' : 'derecha';
+        zip.file(`teclado-vacio-${sideName}.pdf`, pdf);
+      }
+    }
+
+    const archive = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(archive);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'teclados-vacios.zip';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  } finally {
+    blankKeyboardExport.value = false;
+    store.side = originalState.side;
+    store.direction = originalState.direction;
+    store.showEnharmonics = originalState.showEnharmonics;
+    store.showColors = originalState.showColors;
+    store.tonic = originalState.tonic;
+    store.chordType = originalState.chordType;
+    store.scaleType = originalState.scaleType;
+    showScaleGuides.value = originalState.showScaleGuides;
+    exportingBlankKeyboards.value = false;
+  }
+}
 
 function rememberRecentPlayback(
   notes: string[],
@@ -891,7 +1072,7 @@ const staffGroupBreaks = computed(() => {
 
 function color(tonal: string) {
   if (showColors.value) {
-    return withHexAlpha(octaveColorForNote(tonal), '80');
+    return withHexAlpha(octaveColorForNote(tonal), '52');
   }
   return 'transparent';
 }

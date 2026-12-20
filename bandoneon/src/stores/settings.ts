@@ -38,7 +38,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const difficulty = ref<Difficulty>('medium');
   const soundEnabled = ref<SoundEnabled>(true);
   const soundMode = ref<SoundMode>('short');
-  const showScaleGuides = ref<ScaleGuidesEnabled>(true);
+  const showScaleGuides = ref<ScaleGuidesEnabled>(false);
 
   function saveUserChord(
     side: KeyboardSide,

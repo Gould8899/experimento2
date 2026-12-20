@@ -63,4 +63,37 @@ describe('buildKeyboardExportFilename', () => {
       }),
     ).toBe('izquierda-cerrando-sostenidos.pdf');
   });
+
+  it('can omit accidental labels for white-key exports', () => {
+    expect(
+      buildKeyboardExportFilename({
+        instrument: 'rheinische142',
+        side: 'right',
+        direction: 'open',
+        tonic: null,
+        chordType: null,
+        scaleType: 'white-keys',
+        isModified: false,
+        preferFlats: false,
+        includeAccidentals: false,
+        format: 'pdf',
+      }),
+    ).toBe('derecha-abriendo-white-keys.pdf');
+  });
+
+  it('names no-scale exports explicitly', () => {
+    expect(
+      buildKeyboardExportFilename({
+        instrument: 'rheinische142',
+        side: 'left',
+        direction: 'close',
+        tonic: null,
+        chordType: null,
+        scaleType: 'sin-escala',
+        isModified: false,
+        preferFlats: true,
+        format: 'pdf',
+      }),
+    ).toBe('izquierda-cerrando-bemoles-sin-escala.pdf');
+  });
 });

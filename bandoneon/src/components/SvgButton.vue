@@ -131,7 +131,6 @@ const fill = computed(() => {
 });
 
 const stroke = computed(() => {
-  if (props.muted) return '#cbd5e1';
   return props.selected ? 'currentColor' : '#000';
 });
 
@@ -157,13 +156,13 @@ const textTransform = computed(() => {
 </script>
 
 <style scoped>
-circle {
-  stroke: #a3a3a3; /* neutral-400 */
+circle:not([fill='none']) {
+  stroke: #000;
 }
 
 .selected circle {
   fill: #262626;
-  stroke: #262626;
+  stroke: #000;
 }
 
 .muted text {
@@ -177,15 +176,11 @@ text {
 
 .dark .selected circle {
   fill: #f5f5f5;
-  stroke: #f5f5f5;
+  stroke: #000;
 }
 
 .dark .selected text {
   fill: #262626;
-}
-
-.dark .muted circle {
-  stroke: #475569;
 }
 
 .dark .muted text {
