@@ -192,7 +192,11 @@
           :title="t('save_pdf_collection')"
           @click.prevent="emit('downloadPdfCollection')"
         >
-          {{ exportingCollection ? t('exporting_collection') : t('save_pdf_collection') }}
+          {{
+            exportingCollection
+              ? t('exporting_collection')
+              : t('save_pdf_collection')
+          }}
         </Button>
         <Button
           :disabled="exportingBlankKeyboards"
@@ -200,7 +204,11 @@
           :title="t('save_blank_keyboards')"
           @click.prevent="emit('downloadBlankKeyboards')"
         >
-          {{ exportingBlankKeyboards ? t('exporting_collection') : t('save_blank_keyboards') }}
+          {{
+            exportingBlankKeyboards
+              ? t('exporting_collection')
+              : t('save_blank_keyboards')
+          }}
         </Button>
         <Button
           :aria-pressed="soundMode === 'sustain'"

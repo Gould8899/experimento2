@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildContinuousScaleGuidePath,
-  guideColorForOctave,
   groupNotesByOctave,
+  guideColorForOctave,
 } from '../src/utils/scaleGuides';
 
 describe('scaleGuides', () => {
@@ -19,9 +19,8 @@ describe('scaleGuides', () => {
   });
 
   it('builds one continuous path across octaves', () => {
-    const guide = buildContinuousScaleGuidePath(
-      ['C3', 'E3', 'C4'],
-      (notes) => (notes.length > 0 ? `M${notes.join('-')}` : null),
+    const guide = buildContinuousScaleGuidePath(['C3', 'E3', 'C4'], (notes) =>
+      notes.length > 0 ? `M${notes.join('-')}` : null,
     );
 
     expect(guide?.octave).toBe(3);

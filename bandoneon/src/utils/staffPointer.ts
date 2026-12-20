@@ -34,16 +34,14 @@ function indexToNote(index: number) {
 }
 
 export function staffY(note: string, staff: StaffName) {
-  const bottomY =
-    STAFF_LAYOUT.staffTop[staff] + STAFF_LAYOUT.lineSpacing * 4;
+  const bottomY = STAFF_LAYOUT.staffTop[staff] + STAFF_LAYOUT.lineSpacing * 4;
   const stepsFromBottom =
     diatonicIndex(note) - STAFF_LAYOUT.bottomLineIndex[staff];
   return bottomY - stepsFromBottom * STAFF_STEP_HEIGHT;
 }
 
 export function resolveStaffPitchFromY(y: number, staff: StaffName) {
-  const bottomY =
-    STAFF_LAYOUT.staffTop[staff] + STAFF_LAYOUT.lineSpacing * 4;
+  const bottomY = STAFF_LAYOUT.staffTop[staff] + STAFF_LAYOUT.lineSpacing * 4;
   const stepsFromBottom = Math.round((bottomY - y) / STAFF_STEP_HEIGHT);
   return indexToNote(STAFF_LAYOUT.bottomLineIndex[staff] + stepsFromBottom);
 }

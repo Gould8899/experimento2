@@ -28,7 +28,9 @@
         </button>
       </div>
 
-      <div class="grid gap-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+      <div
+        class="grid gap-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300"
+      >
         <p>
           {{ t('workspace_credit_prefix') }}
           <a
@@ -37,8 +39,8 @@
             rel="noopener noreferrer"
             class="font-semibold text-sky-700 underline decoration-sky-700/30 underline-offset-2 hover:decoration-sky-700 dark:text-sky-400 dark:decoration-sky-400/40"
           >
-            {{ WORKSPACE_CREDIT.name }}
-          </a>.
+            {{ WORKSPACE_CREDIT.name }} </a
+          >.
         </p>
         <p>
           {{ t('mapping_credit_prefix') }}
@@ -56,8 +58,8 @@
             rel="noopener noreferrer"
             class="text-sky-700 underline decoration-sky-700/30 underline-offset-2 hover:decoration-sky-700 dark:text-sky-400 dark:decoration-sky-400/40"
           >
-            {{ t('credits_homepage') }}
-          </a>).
+            {{ t('credits_homepage') }} </a
+          >).
         </p>
         <p class="text-xs text-neutral-500 dark:text-neutral-400">
           {{ t('credits_license_note') }}

@@ -1,0 +1,11 @@
+{
+  "name": "experimento",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix bandoneon run dev --",
+    "build": "npm --prefix bandoneon run build",
+    "lint": "npm --prefix bandoneon run lint",
+    "test": "npm --prefix bandoneon run test -- --run",
+    "test:e2e": "npm --prefix bandoneon run test:e2e"
+  }
+}

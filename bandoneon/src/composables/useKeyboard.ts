@@ -116,10 +116,7 @@ export function useKeyboard(options?: {
 
       const interaction = {
         additive:
-          event.shiftKey &&
-          !event.ctrlKey &&
-          !event.metaKey &&
-          !event.altKey,
+          event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey,
       };
 
       if (event.type === 'keydown') {
@@ -133,7 +130,11 @@ export function useKeyboard(options?: {
       return;
     }
 
-    if (event.type === 'keydown' && !event.repeat && options?.play?.onOctaveChange) {
+    if (
+      event.type === 'keydown' &&
+      !event.repeat &&
+      options?.play?.onOctaveChange
+    ) {
       if (key === '{' || key === '}') {
         event.preventDefault();
         releaseHeldPianoKeys();
@@ -144,12 +145,7 @@ export function useKeyboard(options?: {
 
     if (event.type !== 'keydown' || event.repeat) return;
 
-    if (
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.metaKey
-    ) {
+    if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
       const scaleShortcut = SCALE_SHORTCUT_KEYS.find(
         (item) => item.code === event.code,
       );

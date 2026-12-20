@@ -120,15 +120,17 @@ function collectPdfLabels(): PdfLabel[] {
   if (!svgEl.value) return [];
 
   return Array.from(svgEl.value.querySelectorAll('text')).map((text) => {
-    const circle = Array.from(text.parentElement?.querySelectorAll('circle') ?? [])
-      .find((candidate) => candidate.getAttribute('fill') !== 'none');
+    const circle = Array.from(
+      text.parentElement?.querySelectorAll('circle') ?? [],
+    ).find((candidate) => candidate.getAttribute('fill') !== 'none');
     const style = window.getComputedStyle(text);
-    const centerX = Number(circle?.getAttribute('cx') ?? text.getAttribute('x'));
-    const centerY = Number(circle?.getAttribute('cy') ?? text.getAttribute('y'));
-    const point = exportPoint(
-      centerX,
-      centerY,
+    const centerX = Number(
+      circle?.getAttribute('cx') ?? text.getAttribute('x'),
     );
+    const centerY = Number(
+      circle?.getAttribute('cy') ?? text.getAttribute('y'),
+    );
+    const point = exportPoint(centerX, centerY);
 
     return {
       color: pdfColor(style.fill),
@@ -216,9 +218,8 @@ const prepareExportSvg = (forVectorPdf = false) => {
     exportSvg.querySelectorAll('text, tspan').forEach((element) => {
       element.childNodes.forEach((node) => {
         if (node.nodeType !== Node.TEXT_NODE) return;
-        node.textContent = node.textContent
-          ?.replace(/♯/g, '#')
-          .replace(/♭/g, 'b') ?? null;
+        node.textContent =
+          node.textContent?.replace(/♯/g, '#').replace(/♭/g, 'b') ?? null;
       });
     });
   }
@@ -336,8 +337,7 @@ const exportPdfBlob = async () => {
   const pdf = new jsPDF({
     compress: true,
     format: [bounds.width, bounds.height],
-    orientation:
-      bounds.width > bounds.height ? 'landscape' : 'portrait',
+    orientation: bounds.width > bounds.height ? 'landscape' : 'portrait',
     unit: 'pt',
   });
 

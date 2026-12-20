@@ -5,7 +5,6 @@ describe('buildKeyboardExportFilename', () => {
   it('builds stable filenames for keyboard exports', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'left',
         direction: 'open',
         tonic: 'C#',
@@ -14,13 +13,14 @@ describe('buildKeyboardExportFilename', () => {
         isModified: true,
         preferFlats: false,
       }),
-    ).toBe('izquierda-abriendo-sostenidos-cs-arp-aug-whole-tone-personalizado.png');
+    ).toBe(
+      'izquierda-abriendo-sostenidos-cs-arp-aug-whole-tone-personalizado.png',
+    );
   });
 
   it('omits optional segments when nothing is selected', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'right',
         direction: 'close',
         tonic: null,
@@ -35,7 +35,6 @@ describe('buildKeyboardExportFilename', () => {
   it('supports SVG exports', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'right',
         direction: 'open',
         tonic: null,
@@ -51,7 +50,6 @@ describe('buildKeyboardExportFilename', () => {
   it('supports vector PDF exports', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'left',
         direction: 'close',
         tonic: null,
@@ -67,7 +65,6 @@ describe('buildKeyboardExportFilename', () => {
   it('can omit accidental labels for white-key exports', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'right',
         direction: 'open',
         tonic: null,
@@ -84,7 +81,6 @@ describe('buildKeyboardExportFilename', () => {
   it('names no-scale exports explicitly', () => {
     expect(
       buildKeyboardExportFilename({
-        instrument: 'rheinische142',
         side: 'left',
         direction: 'close',
         tonic: null,

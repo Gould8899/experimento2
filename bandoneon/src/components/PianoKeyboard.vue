@@ -5,10 +5,7 @@
       compact ? 'p-1.5' : 'p-3',
     ]"
   >
-    <div
-      v-if="!compact"
-      class="mb-3 flex items-center justify-between gap-3"
-    >
+    <div v-if="!compact" class="mb-3 flex items-center justify-between gap-3">
       <div>
         <div
           class="text-xs font-medium tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400"
@@ -83,7 +80,11 @@
         <span
           class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[9px] font-semibold tracking-tight"
           :class="labelClass(key)"
-          :style="keyRole(key) === 'secondary' ? { color: PIANO_THEME.inactiveLabel } : undefined"
+          :style="
+            keyRole(key) === 'secondary'
+              ? { color: PIANO_THEME.inactiveLabel }
+              : undefined
+          "
         >
           {{ compactLabel(key.note) }}
         </span>
@@ -119,7 +120,9 @@
         v-if="mutedNoteSet.size > 0"
         class="inline-flex items-center gap-1.5"
       >
-        <span class="h-2 w-4 rounded-sm border border-dashed border-neutral-400 bg-muted-stripe" />
+        <span
+          class="bg-muted-stripe h-2 w-4 rounded-sm border border-dashed border-neutral-400"
+        />
         {{ t('out_of_scale') }}
       </span>
     </div>
@@ -131,8 +134,8 @@ import { useI18n } from 'petite-vue-i18n';
 import { Note } from 'tonal';
 import { computed, ref } from 'vue';
 import { PIANO_THEME } from '../constants/pianoTheme';
-import { resolvePointedPianoNote } from '../utils/pianoGeometry';
 import { octaveColorForNote, withHexAlpha } from '../utils/octaveColor';
+import { resolvePointedPianoNote } from '../utils/pianoGeometry';
 import { formatDisplayedNote } from '../utils/staffNotation';
 
 type PianoKey = {
@@ -415,8 +418,12 @@ function mutedStyle(key: PianoKey, variant: 'white' | 'black') {
   const isDark =
     typeof document !== 'undefined' &&
     document.documentElement.classList.contains('dark');
-  const border = isDark ? PIANO_THEME.mutedBorderDark : PIANO_THEME.mutedBorderLight;
-  const stripe = isDark ? PIANO_THEME.mutedStripeDark : PIANO_THEME.mutedStripeLight;
+  const border = isDark
+    ? PIANO_THEME.mutedBorderDark
+    : PIANO_THEME.mutedBorderLight;
+  const stripe = isDark
+    ? PIANO_THEME.mutedStripeDark
+    : PIANO_THEME.mutedStripeLight;
 
   if (variant === 'white') {
     return {
@@ -499,7 +506,8 @@ function whiteKeyStyle(key: PianoKey) {
   const role = keyRole(key);
 
   if (role === 'secondary') return secondaryWhiteStyle(key);
-  if (role === 'muted' || role === 'unavailable') return mutedStyle(key, 'white');
+  if (role === 'muted' || role === 'unavailable')
+    return mutedStyle(key, 'white');
   if (key.active) return selectedWhiteStyle(key);
   return idleWhiteStyle(key);
 }
@@ -508,13 +516,17 @@ function blackKeyStyle(key: PianoKey) {
   const role = keyRole(key);
 
   if (role === 'secondary') return secondaryBlackStyle(key);
-  if (role === 'muted' || role === 'unavailable') return mutedStyle(key, 'black');
+  if (role === 'muted' || role === 'unavailable')
+    return mutedStyle(key, 'black');
   if (key.active) return selectedBlackStyle(key);
   return idleBlackStyle(key);
 }
 
 function pointerOptions(event: PointerEvent) {
-  return { additive: event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey };
+  return {
+    additive:
+      event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey,
+  };
 }
 
 function resolvePointerNote(event: PointerEvent) {

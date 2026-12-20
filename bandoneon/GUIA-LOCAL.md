@@ -4,28 +4,38 @@ Guia minima para levantar la app, entender la estructura y retomar el proyecto s
 
 ## Arranque rapido
 
-```bash
-cd D:\Compu\HTML\experimento\bandoneon
-npm install
+Desde la carpeta raiz `experimento`, en PowerShell:
+
+```powershell
+npm ci --prefix bandoneon
 npm run dev
 ```
 
 La app queda disponible en la URL que imprima Vite, normalmente `http://localhost:5173/`.
+Copia esa direccion en Vivaldi y deja la terminal abierta. Para detener Vite,
+presiona `Ctrl+C` en la terminal. No uses Open with Live Server: la app necesita
+Vite para procesar Vue y TypeScript.
 
 ## Comandos utiles
 
-```bash
+Desde la carpeta raiz:
+
+```powershell
 npm run dev
 npm run build
 npm run lint
-npm test -- --run
+npm test
+npm run test:e2e
 ```
+
+Las pruebas de navegador necesitan Chromium. Instalalo una vez desde la raiz
+con `npx --prefix bandoneon playwright install chromium`.
 
 ## Publicarlo en GitHub Pages
 
 1. Hace commit y push de estos cambios a la rama `main` del repo `Gould8899/experimento2`.
 2. En GitHub entra a `Settings > Pages` y en `Build and deployment` elegi `GitHub Actions`.
-3. GitHub va a correr el workflow `.github/workflows/deploy-pages.yml` en cada push a `main` y va a publicar el contenido de `dist/`.
+3. GitHub va a correr el workflow `.github/workflows/deploy-pages.yml` de la raiz en cada push a `main`. Primero comprueba lint, pruebas, navegador y build; si pasan, publica `bandoneon/dist/`. Las solicitudes de cambios tambien ejecutan las comprobaciones, sin publicar.
 4. La URL esperada queda en `https://gould8899.github.io/experimento2/`.
 
 Notas:
@@ -37,9 +47,8 @@ Notas:
 ## Como esta armado
 
 - `src/main.ts`: punto de entrada. Crea Vue, router, Pinia, i18n y head manager.
-- `src/App.vue`: casco principal. Renderiza header, contenido y footer, y aplica la configuracion persistida.
+- `src/App.vue`: casco principal. Renderiza la pagina actual y aplica la configuracion persistida.
 - `src/pages/index.vue`: vista principal del teclado. Muestra acordes, escalas, colores y exportacion.
-- `src/pages/game.vue`: modo juego para practicar notas y octavas.
 - `src/components/`: piezas visuales reutilizables. La familia `Svg*` dibuja el instrumento y `Nav*` controla la seleccion.
 - `src/composables/`: logica compartida de teclado, modo oscuro y sincronizacion de settings.
 - `src/stores/`: estado global de la app. `main` maneja la sesion musical y `settings` las preferencias del usuario.
@@ -58,10 +67,8 @@ Notas:
 
 ## Estado actual del proyecto
 
-- La build funciona.
-- Los tests actuales pasan.
 - El instrumento queda fijo en esta edicion; la persistencia restaura idioma, notacion, sonido, dificultad y voicings del usuario.
-- El lint depende de mantener los archivos en formato LF; si aparece ruido de `Delete CR`, corre Prettier sobre los archivos tocados.
+- Los archivos de texto usan finales de linea LF, configurados en `.gitattributes` y `.editorconfig`.
 
 ## Proximos puntos de crecimiento
 

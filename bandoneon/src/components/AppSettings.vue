@@ -274,9 +274,7 @@ import { useI18n } from 'petite-vue-i18n';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, useId } from 'vue';
 import { useDark } from '../composables/useDark';
-import {
-  WORKSPACE_SHORTCUT_ROWS,
-} from '../constants/keyboardShortcuts';
+import { WORKSPACE_SHORTCUT_ROWS } from '../constants/keyboardShortcuts';
 import { pitchNotations } from '../data/index';
 import { useStore } from '../stores/main';
 import { availableLocaleCodes, useSettingsStore } from '../stores/settings';

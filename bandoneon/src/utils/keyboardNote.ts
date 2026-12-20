@@ -92,7 +92,8 @@ export function resolvePianoLayoutNote(
 
   const exact = candidates.find(
     (candidate) =>
-      Note.get(candidate).pc === targetPc && Note.midi(candidate) === targetMidi,
+      Note.get(candidate).pc === targetPc &&
+      Note.midi(candidate) === targetMidi,
   );
   if (exact) return exact;
 

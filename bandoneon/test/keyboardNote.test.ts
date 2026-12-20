@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { Note } from 'tonal';
+import { describe, expect, it } from 'vitest';
 import { getInstrumentNotesForSide } from '../src/data/index';
 import {
   resolveKeyboardNote,
@@ -23,17 +23,7 @@ describe('keyboardNote', () => {
   });
 
   it('does not jump an octave mid keyboard row', () => {
-    const wide = [
-      'G4',
-      'G#4',
-      'A4',
-      'A#4',
-      'B4',
-      'C5',
-      'C#5',
-      'D5',
-      'D#5',
-    ];
+    const wide = ['G4', 'G#4', 'A4', 'A#4', 'B4', 'C5', 'C#5', 'D5', 'D#5'];
     expect(resolvePianoLayoutNote('n', wide, 3)).toBe('G4');
     expect(resolvePianoLayoutNote('j', wide, 3)).toBe('G#4');
     expect(resolvePianoLayoutNote('m', wide, 3)).toBe('A4');
@@ -41,17 +31,7 @@ describe('keyboardNote', () => {
   });
 
   it('keeps the Do row chromatic between 6 and y', () => {
-    const wide = [
-      'G4',
-      'G#4',
-      'A4',
-      'A#4',
-      'B4',
-      'C5',
-      'C#5',
-      'D5',
-      'D#5',
-    ];
+    const wide = ['G4', 'G#4', 'A4', 'A#4', 'B4', 'C5', 'C#5', 'D5', 'D#5'];
 
     expect(resolvePianoLayoutNote('t', wide, 4)).toBe('G4');
     expect(resolvePianoLayoutNote('6', wide, 4)).toBe('G#4');
@@ -76,12 +56,12 @@ describe('keyboardNote', () => {
 
 describe('pianoKeyboardOctave', () => {
   it('centers the default base octave on the hand range', () => {
-    expect(
-      inferDefaultKeyboardBaseOctave(['A3', 'C4', 'E4', 'G4', 'B4']),
-    ).toBe(4);
-    expect(
-      inferDefaultKeyboardBaseOctave(['C2', 'E2', 'G2', 'B2', 'D3']),
-    ).toBe(2);
+    expect(inferDefaultKeyboardBaseOctave(['A3', 'C4', 'E4', 'G4', 'B4'])).toBe(
+      4,
+    );
+    expect(inferDefaultKeyboardBaseOctave(['C2', 'E2', 'G2', 'B2', 'D3'])).toBe(
+      2,
+    );
   });
 
   it('aligns the Do row with real instrument notes', () => {

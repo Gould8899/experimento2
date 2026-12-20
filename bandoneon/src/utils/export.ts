@@ -1,8 +1,7 @@
 // Utilities for building deterministic, human-readable export filenames from
-// the current keyboard state (instrument, side, direction, tonic, chord/scale type).
+// the current keyboard state (side, direction, tonic, chord/scale type).
 
 type ExportFilenameOptions = {
-  instrument: string;
   side: string;
   direction: string;
   tonic: string | null;
@@ -38,7 +37,6 @@ const directionNames: Record<string, string> = {
 // Builds a PNG filename that encodes every relevant piece of state so that
 // exported images are self-describing and won't overwrite each other.
 export function buildKeyboardExportFilename({
-  instrument,
   side,
   direction,
   tonic,

@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "prettier": "prettier src --write",
     "generate-pwa-assets": "pwa-assets-generator",
-    "test": "vitest"
+    "test": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@unhead/vue": "^2.0.5",
@@ -25,6 +26,7 @@
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.4",
     "@types/node": "^22.14.1",
     "@vite-pwa/assets-generator": "^1.0.0",

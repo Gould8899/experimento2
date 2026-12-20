@@ -16,8 +16,7 @@ function resolveGithubPagesBase() {
 }
 
 export default defineConfig(() => ({
-  base:
-    process.env.GITHUB_ACTIONS === 'true' ? resolveGithubPagesBase() : '/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? resolveGithubPagesBase() : '/',
   plugins: [
     tailwindcss(),
     VueRouter(),

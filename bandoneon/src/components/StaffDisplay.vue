@@ -30,189 +30,188 @@
       />
 
       <g clip-path="url(#staff-display-clip)">
-
-      <line
-        x1="96"
-        x2="96"
-        :y1="STAFF_FRAME.y + 36"
-        :y2="STAFF_FRAME.y + STAFF_FRAME.height - 28"
-        stroke="currentColor"
-        stroke-opacity="0.18"
-        stroke-width="2.4"
-      />
-
-      <g v-for="line in staffLines" :key="line.id">
         <line
-          v-for="y in line.lines"
-          :key="`${line.id}-${y}`"
-          x1="36"
-          x2="1284"
-          :y1="y"
-          :y2="y"
+          x1="96"
+          x2="96"
+          :y1="STAFF_FRAME.y + 36"
+          :y2="STAFF_FRAME.y + STAFF_FRAME.height - 28"
           stroke="currentColor"
-          :stroke-opacity="activeStaff === line.id ? 0.28 : 0.1"
-          stroke-width="1.55"
+          stroke-opacity="0.18"
+          stroke-width="2.4"
         />
-      </g>
 
-      <text
-        :x="trebleClef.x"
-        :y="trebleClef.y"
-        :font-size="trebleClef.fontSize"
-        :font-family="clefFontFamily"
-        fill="currentColor"
-        :opacity="activeStaff === 'treble' ? 0.9 : 0.38"
-      >
-        𝄞
-      </text>
-      <text
-        :x="bassClef.x"
-        :y="bassClef.y"
-        :font-size="bassClef.fontSize"
-        :font-family="clefFontFamily"
-        fill="currentColor"
-        :opacity="activeStaff === 'bass' ? 0.9 : 0.38"
-      >
-        𝄢
-      </text>
+        <g v-for="line in staffLines" :key="line.id">
+          <line
+            v-for="y in line.lines"
+            :key="`${line.id}-${y}`"
+            x1="36"
+            x2="1284"
+            :y1="y"
+            :y2="y"
+            stroke="currentColor"
+            :stroke-opacity="activeStaff === line.id ? 0.28 : 0.1"
+            stroke-width="1.55"
+          />
+        </g>
 
-      <text
-        v-for="(item, index) in keySignatureGlyphs"
-        :key="`${item.staff}-${index}`"
-        :x="item.x"
-        :y="item.y"
-        font-size="34"
-        font-weight="600"
-        text-anchor="middle"
-        fill="currentColor"
-        :opacity="activeStaff === item.staff ? 0.88 : 0.42"
-      >
-        {{ item.glyph }}
-      </text>
-
-      <line
-        v-for="(segment, index) in noteTrail"
-        :key="`trail-${index}`"
-        :x1="segment.x1"
-        :y1="segment.y1"
-        :x2="segment.x2"
-        :y2="segment.y2"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-opacity="0.34"
-        stroke-width="1.8"
-      />
-
-      <rect
-        v-for="staff in staffHitAreas"
-        :key="`hit-${staff.id}`"
-        :x="STAFF_LAYOUT.noteArea.left"
-        :y="staff.top"
-        :width="STAFF_LAYOUT.noteArea.right - STAFF_LAYOUT.noteArea.left"
-        :height="staff.height"
-        :class="staff.active ? 'cursor-crosshair' : 'cursor-pointer'"
-        fill="transparent"
-        pointer-events="all"
-      />
-
-      <g v-if="pointerPreview" pointer-events="none">
-        <ellipse
-          :cx="pointerPreview.x"
-          :cy="pointerPreview.y"
-          rx="21"
-          ry="16"
-          :fill="pointerPreview.color"
-          fill-opacity="0.35"
-          stroke="currentColor"
-          stroke-opacity="0.5"
-          stroke-width="1.5"
-          :transform="`rotate(-24 ${pointerPreview.x} ${pointerPreview.y})`"
-        />
-      </g>
-
-      <g v-for="(item, index) in noteLayout" :key="`${item.note}-${index}`">
-        <line
-          v-for="ledger in item.ledgerLines"
-          :key="`${item.note}-${ledger}`"
-          :x1="item.x - 16"
-          :x2="item.x + 16"
-          :y1="ledger"
-          :y2="ledger"
-          stroke="currentColor"
-          stroke-opacity="0.92"
-          stroke-width="1.9"
-        />
         <text
-          v-if="item.accidental"
-          :x="item.x - 34"
-          :y="item.y + 12"
-          font-size="38"
+          :x="trebleClef.x"
+          :y="trebleClef.y"
+          :font-size="trebleClef.fontSize"
+          :font-family="clefFontFamily"
+          fill="currentColor"
+          :opacity="activeStaff === 'treble' ? 0.9 : 0.38"
+        >
+          𝄞
+        </text>
+        <text
+          :x="bassClef.x"
+          :y="bassClef.y"
+          :font-size="bassClef.fontSize"
+          :font-family="clefFontFamily"
+          fill="currentColor"
+          :opacity="activeStaff === 'bass' ? 0.9 : 0.38"
+        >
+          𝄢
+        </text>
+
+        <text
+          v-for="(item, index) in keySignatureGlyphs"
+          :key="`${item.staff}-${index}`"
+          :x="item.x"
+          :y="item.y"
+          font-size="34"
           font-weight="600"
           text-anchor="middle"
           fill="currentColor"
-          opacity="0.98"
+          :opacity="activeStaff === item.staff ? 0.88 : 0.42"
         >
-          {{ item.accidental }}
+          {{ item.glyph }}
         </text>
-        <g pointer-events="none">
+
+        <line
+          v-for="(segment, index) in noteTrail"
+          :key="`trail-${index}`"
+          :x1="segment.x1"
+          :y1="segment.y1"
+          :x2="segment.x2"
+          :y2="segment.y2"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-opacity="0.34"
+          stroke-width="1.8"
+        />
+
+        <rect
+          v-for="staff in staffHitAreas"
+          :key="`hit-${staff.id}`"
+          :x="STAFF_LAYOUT.noteArea.left"
+          :y="staff.top"
+          :width="STAFF_LAYOUT.noteArea.right - STAFF_LAYOUT.noteArea.left"
+          :height="staff.height"
+          :class="staff.active ? 'cursor-crosshair' : 'cursor-pointer'"
+          fill="transparent"
+          pointer-events="all"
+        />
+
+        <g v-if="pointerPreview" pointer-events="none">
           <ellipse
-            v-if="item.isFocused"
-            :cx="item.x"
-            :cy="item.y"
-            rx="24"
-            ry="18"
-            fill="none"
-            :stroke="item.focusStroke"
-            stroke-width="2.5"
-            :transform="`rotate(-24 ${item.x} ${item.y})`"
-          />
-          <line
-            :x1="item.stemX"
-            :x2="item.stemX"
-            :y1="item.stemStartY"
-            :y2="item.stemEndY"
+            :cx="pointerPreview.x"
+            :cy="pointerPreview.y"
+            rx="21"
+            ry="16"
+            :fill="pointerPreview.color"
+            fill-opacity="0.35"
             stroke="currentColor"
-            stroke-linecap="round"
-            :stroke-opacity="item.stemOpacity"
-            stroke-width="2"
-          />
-          <path
-            :d="noteheadPath"
-            :fill="item.fill"
-            :fill-opacity="item.fillOpacity"
-            stroke="currentColor"
-            :stroke-opacity="item.strokeOpacity"
-            stroke-width="1"
-            :transform="`translate(${item.x} ${item.y}) scale(1.6) rotate(-24)`"
+            stroke-opacity="0.5"
+            stroke-width="1.5"
+            :transform="`rotate(-24 ${pointerPreview.x} ${pointerPreview.y})`"
           />
         </g>
-      </g>
 
-      <line
-        v-for="(marker, index) in groupMarkers"
-        :key="`group-marker-${index}`"
-        :x1="marker.x"
-        :x2="marker.x"
-        :y1="marker.y1"
-        :y2="marker.y2"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-dasharray="3.5 6"
-        stroke-opacity="0.76"
-        stroke-width="2.6"
-      />
+        <g v-for="(item, index) in noteLayout" :key="`${item.note}-${index}`">
+          <line
+            v-for="ledger in item.ledgerLines"
+            :key="`${item.note}-${ledger}`"
+            :x1="item.x - 16"
+            :x2="item.x + 16"
+            :y1="ledger"
+            :y2="ledger"
+            stroke="currentColor"
+            stroke-opacity="0.92"
+            stroke-width="1.9"
+          />
+          <text
+            v-if="item.accidental"
+            :x="item.x - 34"
+            :y="item.y + 12"
+            font-size="38"
+            font-weight="600"
+            text-anchor="middle"
+            fill="currentColor"
+            opacity="0.98"
+          >
+            {{ item.accidental }}
+          </text>
+          <g pointer-events="none">
+            <ellipse
+              v-if="item.isFocused"
+              :cx="item.x"
+              :cy="item.y"
+              rx="24"
+              ry="18"
+              fill="none"
+              :stroke="item.focusStroke"
+              stroke-width="2.5"
+              :transform="`rotate(-24 ${item.x} ${item.y})`"
+            />
+            <line
+              :x1="item.stemX"
+              :x2="item.stemX"
+              :y1="item.stemStartY"
+              :y2="item.stemEndY"
+              stroke="currentColor"
+              stroke-linecap="round"
+              :stroke-opacity="item.stemOpacity"
+              stroke-width="2"
+            />
+            <path
+              :d="noteheadPath"
+              :fill="item.fill"
+              :fill-opacity="item.fillOpacity"
+              stroke="currentColor"
+              :stroke-opacity="item.strokeOpacity"
+              stroke-width="1"
+              :transform="`translate(${item.x} ${item.y}) scale(1.6) rotate(-24)`"
+            />
+          </g>
+        </g>
 
-      <text
-        v-if="noteLayout.length === 0"
-        x="660"
-        y="262"
-        font-size="20"
-        text-anchor="middle"
-        fill="currentColor"
-        opacity="0.28"
-      >
-        {{ t('staff') }}
-      </text>
+        <line
+          v-for="(marker, index) in groupMarkers"
+          :key="`group-marker-${index}`"
+          :x1="marker.x"
+          :x2="marker.x"
+          :y1="marker.y1"
+          :y2="marker.y2"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-dasharray="3.5 6"
+          stroke-opacity="0.76"
+          stroke-width="2.6"
+        />
+
+        <text
+          v-if="noteLayout.length === 0"
+          x="660"
+          y="262"
+          font-size="20"
+          text-anchor="middle"
+          fill="currentColor"
+          opacity="0.28"
+        >
+          {{ t('staff') }}
+        </text>
       </g>
     </svg>
   </div>
@@ -222,18 +221,18 @@
 import { useI18n } from 'petite-vue-i18n';
 import { Note } from 'tonal';
 import { computed, onUnmounted, ref } from 'vue';
+import { resolveStaffDisplayNote } from '../utils/staffNotation';
 import {
   hitStaffDisplayNote,
   matchStaffPointerNote,
   resolveStaffFromY,
+  STAFF_LAYOUT,
   staffForHand,
   staffForNoteRegister,
   staffInteractionBounds,
-  STAFF_LAYOUT,
   staffY,
   type StaffName,
 } from '../utils/staffPointer';
-import { resolveStaffDisplayNote } from '../utils/staffNotation';
 import { resolveSelectionTonality } from '../utils/tonality';
 
 type DisplayNote = {
@@ -535,7 +534,9 @@ const noteLayout = computed<DisplayNote[]>(() => {
     : 108;
   const leftExtent =
     positions[0] -
-    (noteEntries[0]?.accidental ? ACCIDENTAL_LEFT_EXTENT : NOTEHEAD_LEFT_EXTENT);
+    (noteEntries[0]?.accidental
+      ? ACCIDENTAL_LEFT_EXTENT
+      : NOTEHEAD_LEFT_EXTENT);
 
   if (leftExtent < minContentLeft) {
     const shift = minContentLeft - leftExtent;
@@ -754,10 +755,7 @@ function resolvePointerNote(event: PointerEvent, staffOverride?: StaffName) {
   });
 }
 
-function updatePointerPreview(
-  event: PointerEvent,
-  staffOverride?: StaffName,
-) {
+function updatePointerPreview(event: PointerEvent, staffOverride?: StaffName) {
   const point = clientToSvgPoint(event);
   const staff = staffOverride ?? resolvePointerStaff(event);
   const note = resolvePointerNote(event, staff ?? undefined);

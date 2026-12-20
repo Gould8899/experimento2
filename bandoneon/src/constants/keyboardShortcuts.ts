@@ -120,9 +120,7 @@ export const PIANO_LAYOUT_C_ORDER = [
   '´',
 ] as const satisfies readonly PianoLayoutKey[];
 
-function buildPianoVisualLayout(
-  order: readonly PianoLayoutKey[],
-): {
+function buildPianoVisualLayout(order: readonly PianoLayoutKey[]): {
   whiteKeys: PianoShortcutKeyDisplay[];
   blackKeys: PianoShortcutKeyDisplay[];
   whiteKeyCount: number;

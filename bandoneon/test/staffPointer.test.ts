@@ -43,9 +43,7 @@ describe('staffPointer', () => {
     const bounds = staffInteractionBounds('treble', playableNotes);
 
     expect(y).toBeLessThan(bounds.top + 40);
-    expect(
-      isPointInStaffArea(500, y, 'treble', playableNotes),
-    ).toBe(true);
+    expect(isPointInStaffArea(500, y, 'treble', playableNotes)).toBe(true);
     expect(
       matchStaffPointerNote({
         x: 500,
@@ -96,9 +94,9 @@ describe('staffPointer', () => {
   it('prefers bass in overlap when the bass note is closer', () => {
     const y = staffY('B5', 'bass');
 
-    expect(
-      resolveStaffFromY(y, ['G4', 'A4'], ['B5', 'G5'], 'bass'),
-    ).toBe('bass');
+    expect(resolveStaffFromY(y, ['G4', 'A4'], ['B5', 'G5'], 'bass')).toBe(
+      'bass',
+    );
   });
 
   it('hits an existing displayed note head before empty-staff matching', () => {

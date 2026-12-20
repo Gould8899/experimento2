@@ -58,8 +58,8 @@
 
 <script setup lang="ts">
 import { useI18n } from 'petite-vue-i18n';
-import { PIANO_SHORTCUT_LAYOUTS } from '../constants/keyboardShortcuts';
 import type { PianoShortcutKeyDisplay } from '../constants/keyboardShortcuts';
+import { PIANO_SHORTCUT_LAYOUTS } from '../constants/keyboardShortcuts';
 import { formatDisplayedNote } from '../utils/staffNotation';
 
 const keyboardHeight = 96;

@@ -28,9 +28,13 @@
           </button>
         </div>
 
-        <section class="min-w-0 overflow-x-hidden rounded-xl border border-neutral-200 p-1.5 dark:border-neutral-800">
+        <section
+          class="min-w-0 overflow-x-hidden rounded-xl border border-neutral-200 p-1.5 dark:border-neutral-800"
+        >
           <NavVariant compact />
-          <div class="my-1.5 border-t border-neutral-200/80 dark:border-neutral-800" />
+          <div
+            class="my-1.5 border-t border-neutral-200/80 dark:border-neutral-800"
+          />
           <NavDisplay
             compact
             :can-reset="canResetSelection"
@@ -38,6 +42,8 @@
             :reset-title="resetActionLabel"
             :reset-shortcut="resetActionShortcut"
             :reset-search-shortcut="resetSearchShortcut"
+            :exporting-collection="exportingPdfCollection"
+            :exporting-blank-keyboards="exportingBlankKeyboards"
             @reset="onReset"
             @reset-search="onResetSearch"
             @download-png="onDownload('png')"
@@ -45,8 +51,6 @@
             @download-pdf-collection="onDownloadPdfCollection"
             @download-blank-keyboards="onDownloadBlankKeyboards"
             @download-svg="onDownload('svg')"
-            :exporting-collection="exportingPdfCollection"
-            :exporting-blank-keyboards="exportingBlankKeyboards"
             @toggle-scale-guides="setScaleGuidesVisibility"
           />
         </section>
@@ -82,39 +86,44 @@
             <div
               class="flex min-h-[12rem] min-w-0 items-stretch justify-center overflow-hidden rounded-xl bg-neutral-100/70 p-0.5 dark:bg-neutral-800/40"
             >
-              <SvgKeyboard ref="keyboardEl" class="h-full w-full" :side="side" :mode="viewMode">
-                  <SvgButton
-                    v-for="([x, y, tonal], idx) in keyPositions"
-                    :key="idx"
-                    :selected="highlightedNotes[tonal]"
-                    :focused="gestureFocusNote === tonal"
-                    :interactive-mode="interactionMode"
-                    :gesture-active="gestureActive"
-                    :gesture-mode="gestureMode"
-                    :playable="isPlayableBandoneonNote(tonal)"
-                    :muted="
-                      harmonicFilterActive &&
-                      !allPitchClassesActive &&
-                      !isHarmonicNote(tonal)
-                    "
-                    :x="x"
-                    :y="y"
-                    :tonal="tonal"
-                    :label="blankKeyboardExport ? '' : keyboardNoteLabel(tonal)"
-                    :color="color(tonal)"
-                    :label-rotation="labelRotation"
-                    @start="(options) => onBandoneonStart(tonal, options)"
-                    @hover="onBandoneonHover(tonal)"
+              <SvgKeyboard
+                ref="keyboardEl"
+                class="h-full w-full"
+                :side="side"
+                :mode="viewMode"
+              >
+                <SvgButton
+                  v-for="([x, y, tonal], idx) in keyPositions"
+                  :key="idx"
+                  :selected="highlightedNotes[tonal]"
+                  :focused="gestureFocusNote === tonal"
+                  :interactive-mode="interactionMode"
+                  :gesture-active="gestureActive"
+                  :gesture-mode="gestureMode"
+                  :playable="isPlayableBandoneonNote(tonal)"
+                  :muted="
+                    harmonicFilterActive &&
+                    !allPitchClassesActive &&
+                    !isHarmonicNote(tonal)
+                  "
+                  :x="x"
+                  :y="y"
+                  :tonal="tonal"
+                  :label="blankKeyboardExport ? '' : keyboardNoteLabel(tonal)"
+                  :color="color(tonal)"
+                  :label-rotation="labelRotation"
+                  @start="(options) => onBandoneonStart(tonal, options)"
+                  @hover="onBandoneonHover(tonal)"
+                />
+                <template v-if="showScaleGuides">
+                  <SvgPath
+                    v-for="(guide, index) in scaleGuidePaths"
+                    :key="`${guide.octave}-${index}`"
+                    :stroke="guide.stroke"
+                    :d="guide.d"
                   />
-                  <template v-if="showScaleGuides">
-                    <SvgPath
-                      v-for="(guide, index) in scaleGuidePaths"
-                      :key="`${guide.octave}-${index}`"
-                      :stroke="guide.stroke"
-                      :d="guide.d"
-                    />
-                  </template>
-                </SvgKeyboard>
+                </template>
+              </SvgKeyboard>
             </div>
 
             <div ref="staffPanelEl" class="min-h-0 min-w-0">
@@ -150,7 +159,7 @@
                 {{ t('keyboard_octave') }}
               </span>
               <span
-                class="min-w-[1.75rem] rounded-md bg-neutral-100 px-1 py-0.5 text-center text-xs font-semibold tabular-nums text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100"
+                class="min-w-[1.75rem] rounded-md bg-neutral-100 px-1 py-0.5 text-center text-xs font-semibold text-neutral-800 tabular-nums dark:bg-neutral-800 dark:text-neutral-100"
               >
                 {{ keyboardEffectiveBaseOctave }}
               </span>
@@ -264,9 +273,7 @@ import {
   getInstrumentNotesForSide,
   instrumentFullNoteRange,
   isArpeggioType,
-  usesFormulaChordType,
 } from '../data/index';
-import { octaveColorForNote, octaveColorMap, withHexAlpha } from '../utils/octaveColor';
 import { useStore } from '../stores/main';
 import { useSettingsStore } from '../stores/settings';
 import { buildKeyboardExportFilename } from '../utils/export';
@@ -275,13 +282,10 @@ import {
   noteMatchesPitchClasses,
 } from '../utils/harmonic';
 import {
-  clampKeyboardBaseOctave,
-  inferDefaultKeyboardBaseOctave,
-  keyboardOctaveShiftForTarget,
-} from '../utils/pianoKeyboardOctave';
-import {
-  buildContinuousScaleGuidePath,
-} from '../utils/scaleGuides';
+  octaveColorForNote,
+  octaveColorMap,
+  withHexAlpha,
+} from '../utils/octaveColor';
 import {
   applyPaintGestureStep,
   resolvePaintGestureMode,
@@ -289,11 +293,22 @@ import {
   type PaintGestureMode,
 } from '../utils/paintGesture';
 import {
+  clampKeyboardBaseOctave,
+  inferDefaultKeyboardBaseOctave,
+  keyboardOctaveShiftForTarget,
+} from '../utils/pianoKeyboardOctave';
+import { buildContinuousScaleGuidePath } from '../utils/scaleGuides';
+import {
+  handForStaff,
+  staffForHand,
+  staffForNoteRegister,
+  type StaffName,
+} from '../utils/staffPointer';
+import {
   appendRecentPlaybackNotes,
   sortNotesByMidi,
   takeRecentPlaybackNotes,
 } from '../utils/staffState';
-import { handForStaff, staffForHand, staffForNoteRegister, type StaffName } from '../utils/staffPointer';
 
 // Main exploration view for the instrument: chords, scales, overlays and manual edits.
 const { t } = useI18n({ useScope: 'global' });
@@ -343,9 +358,6 @@ const { instrument, showScaleGuides, soundEnabled, soundMode, viewMode } =
 
 const canResetSelection = computed(() => isModified.value || store.isUserChord);
 const isArpeggioSelection = computed(() => isArpeggioType(chordType.value));
-const usesFormulaChordSelection = computed(() =>
-  usesFormulaChordType(chordType.value),
-);
 const hasManualSelectionToClear = computed(
   () =>
     gestureActive.value ||
@@ -484,11 +496,6 @@ function isHarmonicNote(note: string) {
   return noteMatchesPitchClasses(note, harmonicPitchClasses.value);
 }
 
-const visibleHarmonicNotes = computed(() => {
-  if (!harmonicFilterActive.value) return [] as string[];
-  return visibleNotes.value.filter((note) => isHarmonicNote(note));
-});
-
 const otherHandExclusiveNotes = computed(() => {
   const currentHandSet = new Set(currentHandNotes.value);
   return otherHandNotes.value.filter((note) => !currentHandSet.has(note));
@@ -549,7 +556,6 @@ const scaleGuidePaths = computed(() => {
 
 const onDownload = (format: 'pdf' | 'png' | 'svg') => {
   const filename = buildKeyboardExportFilename({
-    instrument: instrument.value,
     side: side.value,
     direction: direction.value,
     tonic: tonic.value,
@@ -628,13 +634,14 @@ async function onDownloadPdfCollection() {
           store.chordType = null;
           store.scaleType = variant.scaleType;
           await nextTick();
-          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          );
 
           const pdf = await keyboardEl.value?.exportPdfBlob();
           if (!pdf) continue;
 
           const filename = buildKeyboardExportFilename({
-            instrument: instrument.value,
             side: batchSide,
             direction: batchDirection,
             tonic: null,
@@ -699,7 +706,9 @@ async function onDownloadBlankKeyboards() {
     for (const batchSide of ['left', 'right'] as const) {
       store.side = batchSide;
       await nextTick();
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
 
       const pdf = await keyboardEl.value?.exportPdfBlob();
       if (pdf) {
@@ -864,12 +873,9 @@ watch(soundMode, () => {
   stopAllSounds();
 });
 
-watch(
-  [tonic, chordType, scaleType, showEnharmonics, showColors],
-  () => {
-    syncKeyboardHandBaseOctave({ preserveEffective: true });
-  },
-);
+watch([tonic, chordType, scaleType, showEnharmonics, showColors], () => {
+  syncKeyboardHandBaseOctave({ preserveEffective: true });
+});
 
 watch(
   [side, direction, tonic, chordType, scaleType, showEnharmonics, showColors],
@@ -893,12 +899,6 @@ const voicingNotes = computed(() => {
   return result;
 });
 
-const selected = computed(() => {
-  if (gestureActive.value) return gestureSelection.value;
-  if (isModified.value) return userSelection.value;
-  return voicingNotes.value;
-});
-
 const highlightedNotes = computed(() => {
   if (gestureActive.value) return gestureSelection.value;
   if (isModified.value) return userSelection.value;
@@ -911,9 +911,7 @@ const highlightedNotes = computed(() => {
 
 const pianoActiveNotes = computed(() => highlightedNotes.value);
 
-const pianoNoteColors = computed(() =>
-  octaveColorMap(instrumentFullNoteRange),
-);
+const pianoNoteColors = computed(() => octaveColorMap(instrumentFullNoteRange));
 
 const pianoSecondaryNotes = computed(() => {
   return otherHandExclusiveNotes.value;
@@ -935,7 +933,10 @@ const pianoSecondaryNoteSet = computed(
 
 const suppressSelectionReset = ref(false);
 
-function setHand(hand: 'left' | 'right', options?: { preservePlayback?: boolean }) {
+function setHand(
+  hand: 'left' | 'right',
+  options?: { preservePlayback?: boolean },
+) {
   if (side.value === hand) return;
 
   if (options?.preservePlayback) {
@@ -971,13 +972,6 @@ function playableNotesForHand(hand: 'left' | 'right') {
 const treblePlayableNotes = computed(() => playableNotesForHand('right'));
 const bassPlayableNotes = computed(() => playableNotesForHand('left'));
 
-function isPlayablePianoNote(note: string) {
-  if (!visibleNotes.value.includes(note)) return false;
-  if (pianoMutedNoteSet.value.has(note)) return false;
-  if (pianoSecondaryNoteSet.value.has(note)) return false;
-  return true;
-}
-
 function isPlayableBandoneonNote(note: string) {
   if (!visibleNotes.value.includes(note)) return false;
   if (!harmonicFilterActive.value || allPitchClassesActive.value) return true;
@@ -1005,7 +999,9 @@ const staffState = computed(() => {
   if (isModified.value) {
     return {
       notes: sortNotesByMidi(
-        Object.keys(userSelection.value).filter((note) => userSelection.value[note]),
+        Object.keys(userSelection.value).filter(
+          (note) => userSelection.value[note],
+        ),
       ),
       source: 'manual' as const,
     };
@@ -1374,17 +1370,11 @@ function handleDocumentVisibilityChange() {
   }
 }
 
-function onBandoneonStart(
-  note: string,
-  options?: { additive?: boolean },
-) {
+function onBandoneonStart(note: string, options?: { additive?: boolean }) {
   beginGesture(note, isPlayableBandoneonNote(note), options);
 }
 
-function onPianoStart(
-  note: string,
-  options?: { additive?: boolean },
-) {
+function onPianoStart(note: string, options?: { additive?: boolean }) {
   if (pianoSecondaryNoteSet.value.has(note)) {
     setHand(otherHand.value, { preservePlayback: true });
   }
