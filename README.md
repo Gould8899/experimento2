@@ -1,7 +1,12 @@
 # Experimento: Bandoneon Workspace
 
-Aplicacion para explorar el teclado de bandoneon, notas, acordes y escalas.
+Aplicacion para explorar el teclado de bandoneon, notas, arpegios y escalas.
+En esta edicion no se muestran botones de acordes.
 El codigo de la aplicacion esta en [bandoneon](./bandoneon/).
+
+En escalas y arpegios mayores y menores, el pentagrama escribe las notas segun
+la tonalidad elegida. Los botones de sostenidos y bemoles solo cambian los
+nombres de las teclas negras.
 
 ## Abrir la aplicacion en Vivaldi
 

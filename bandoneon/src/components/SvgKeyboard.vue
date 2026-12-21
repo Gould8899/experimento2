@@ -4,6 +4,7 @@
     :class="['keyboard', { 'keyboard--real': mode === 'real' }]"
     :viewBox="viewBox"
     preserveAspectRatio="xMidYMid meet"
+    @pointermove="onPointerMove"
   >
     <g :transform="contentTransform">
       <slot />
@@ -29,6 +30,16 @@ const landscapeWidth = 690;
 const landscapeHeight = 410;
 
 const svgEl = ref<SVGSVGElement | null>(null);
+const emit = defineEmits<{ touchHover: [note: string] }>();
+
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType !== 'touch' || event.buttons === 0) return;
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  const key = target?.closest('[data-bandoneon-key]');
+  if (!key || !svgEl.value?.contains(key)) return;
+  const note = key.getAttribute('data-note');
+  if (note) emit('touchHover', note);
+}
 
 const viewBox = computed(() => {
   if (props.mode === 'flat') return `0 0 ${landscapeWidth} ${landscapeHeight}`;
@@ -370,6 +381,7 @@ defineExpose({ download, downloadPdf, downloadSvg, exportPdfBlob });
   min-height: 0;
   max-width: 100%;
   max-height: 100%;
+  touch-action: none;
 }
 
 .keyboard--real {

@@ -129,7 +129,12 @@
           />
         </g>
 
-        <g v-for="(item, index) in noteLayout" :key="`${item.note}-${index}`">
+        <g
+          v-for="(item, index) in noteLayout"
+          :key="`${item.note}-${index}`"
+          :data-staff-note="item.note"
+          :data-spelling="item.normalizedNote"
+        >
           <line
             v-for="ledger in item.ledgerLines"
             :key="`${item.note}-${ledger}`"
@@ -221,7 +226,10 @@
 import { useI18n } from 'petite-vue-i18n';
 import { Note } from 'tonal';
 import { computed, onUnmounted, ref } from 'vue';
-import { resolveStaffDisplayNote } from '../utils/staffNotation';
+import {
+  resolveStaffDisplayNote,
+  spellNoteForTonality,
+} from '../utils/staffNotation';
 import {
   hitStaffDisplayNote,
   matchStaffPointerNote,
@@ -237,6 +245,7 @@ import { resolveSelectionTonality } from '../utils/tonality';
 
 type DisplayNote = {
   note: string;
+  normalizedNote: string;
   accidental: string;
   x: number;
   y: number;
@@ -274,7 +283,6 @@ const props = defineProps<{
   tonic: string | null;
   scaleType: string | null;
   chordType: string | null;
-  preferFlats?: boolean;
   treblePlayableNotes: string[];
   bassPlayableNotes: string[];
   activeNotes?: Record<string, boolean>;
@@ -336,6 +344,14 @@ const playableNotesByStaff = computed(() => ({
   treble: props.treblePlayableNotes,
   bass: props.bassPlayableNotes,
 }));
+const writtenPlayableNotesByStaff = computed(() => ({
+  treble: props.treblePlayableNotes.map((note) =>
+    spellNoteForTonality(note, tonality.value),
+  ),
+  bass: props.bassPlayableNotes.map((note) =>
+    spellNoteForTonality(note, tonality.value),
+  ),
+}));
 
 const staffLines = [
   {
@@ -371,12 +387,7 @@ const ACCIDENTAL_LEFT_EXTENT = 42;
 const NOTEHEAD_LEFT_EXTENT = 16;
 
 const tonality = computed(() =>
-  resolveSelectionTonality(
-    props.tonic,
-    props.scaleType,
-    props.chordType,
-    Boolean(props.preferFlats),
-  ),
+  resolveSelectionTonality(props.tonic, props.scaleType, props.chordType),
 );
 
 const keySignatureCount = computed(
@@ -469,8 +480,8 @@ const noteLayout = computed<DisplayNote[]>(() => {
   const visibleNotes = props.notes.slice(-24);
   const noteEntries = visibleNotes.map((note) => {
     const { normalizedNote, accidental } = resolveStaffDisplayNote(
-      note,
-      Boolean(props.preferFlats),
+      spellNoteForTonality(note, tonality.value),
+      false,
     );
 
     return {
@@ -571,6 +582,7 @@ const noteLayout = computed<DisplayNote[]>(() => {
 
     return {
       note,
+      normalizedNote,
       accidental,
       x,
       y,
@@ -714,8 +726,8 @@ function resolvePointerStaff(event: PointerEvent) {
 
   return resolveStaffFromY(
     point.y,
-    props.treblePlayableNotes,
-    props.bassPlayableNotes,
+    writtenPlayableNotesByStaff.value.treble,
+    writtenPlayableNotesByStaff.value.bass,
     staffForHand(props.hand),
   );
 }
@@ -747,12 +759,18 @@ function resolvePointerNote(event: PointerEvent, staffOverride?: StaffName) {
   const staff = staffOverride ?? resolvePointerStaff(event);
   if (!point || !staff) return null;
 
-  return matchStaffPointerNote({
+  const writtenNotes = writtenPlayableNotesByStaff.value[staff];
+  const writtenNote = matchStaffPointerNote({
     x: point.x,
     y: point.y,
     staff,
-    playableNotes: playableNotesByStaff.value[staff],
+    playableNotes: writtenNotes,
   });
+  if (!writtenNote) return null;
+
+  return (
+    playableNotesByStaff.value[staff][writtenNotes.indexOf(writtenNote)] ?? null
+  );
 }
 
 function updatePointerPreview(event: PointerEvent, staffOverride?: StaffName) {
@@ -769,7 +787,7 @@ function updatePointerPreview(event: PointerEvent, staffOverride?: StaffName) {
       STAFF_LAYOUT.noteArea.right - 28,
       Math.max(STAFF_LAYOUT.noteArea.left + 28, point.x),
     ),
-    y: staffY(note, staff),
+    y: staffY(spellNoteForTonality(note, tonality.value), staff),
     color: props.noteColors[note] ?? '#0ea5e9',
   };
 }

@@ -187,7 +187,7 @@
           {{ t('save_pdf') }}
         </Button>
         <Button
-          :disabled="exportingCollection"
+          :disabled="exportingCollection || exportingBlankKeyboards"
           class="w-full"
           :title="t('save_pdf_collection')"
           @click.prevent="emit('downloadPdfCollection')"
@@ -199,7 +199,7 @@
           }}
         </Button>
         <Button
-          :disabled="exportingBlankKeyboards"
+          :disabled="exportingCollection || exportingBlankKeyboards"
           class="w-full"
           :title="t('save_blank_keyboards')"
           @click.prevent="emit('downloadBlankKeyboards')"
@@ -209,16 +209,6 @@
               ? t('exporting_collection')
               : t('save_blank_keyboards')
           }}
-        </Button>
-        <Button
-          :aria-pressed="soundMode === 'sustain'"
-          :title="t('sound_sustain')"
-          class="w-full"
-          @click.prevent="
-            soundMode = soundMode === 'sustain' ? 'short' : 'sustain'
-          "
-        >
-          {{ t('sound_sustain') }}
         </Button>
       </div>
       <div
@@ -236,7 +226,6 @@ import { useI18n } from 'petite-vue-i18n';
 import { storeToRefs } from 'pinia';
 import { arpeggioTypes, scaleTypes } from '../data/index';
 import { useStore } from '../stores/main';
-import { useSettingsStore } from '../stores/settings';
 import Button from './Button.vue';
 import NavTonic from './NavTonic.vue';
 
@@ -278,10 +267,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n({ useScope: 'global' });
 const store = useStore();
-const settings = useSettingsStore();
 const { scaleType, showEnharmonics, chordType, isUserChord } =
   storeToRefs(store);
-const { soundMode } = storeToRefs(settings);
 
 function getScaleOption(value: string) {
   const option = scaleTypes.find((item) => item.value === value);

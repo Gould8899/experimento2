@@ -40,6 +40,7 @@ function isEditableTarget(target: EventTarget | null) {
 export function useKeyboard(options?: {
   onEscape?: () => void;
   onOpenSettings?: () => void;
+  isDisabled?: () => boolean;
   play?: KeyboardPlayHandlers;
 }) {
   const store = useStore();
@@ -93,6 +94,16 @@ export function useKeyboard(options?: {
   }
 
   function listener(event: KeyboardEvent) {
+    if (options?.isDisabled?.()) return;
+
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      if (event.type === 'keyup') {
+        const pianoKey = normalizePianoLayoutKey(event.key);
+        if (pianoKey) handlePianoKeyUp(pianoKey);
+      }
+      return;
+    }
+
     if (isEditableTarget(event.target)) return;
 
     const { key } = event;

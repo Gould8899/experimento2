@@ -1,7 +1,22 @@
 <template>
   <div
     class="relative h-full overflow-x-hidden overflow-y-auto p-1 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:overflow-hidden lg:overflow-y-hidden lg:p-1.5 lg:pb-1.5"
+    :inert="isBatchExporting || undefined"
   >
+    <Teleport to="body">
+      <div
+        v-if="isBatchExporting"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/40 p-4"
+        role="status"
+        aria-live="polite"
+      >
+        <div
+          class="rounded-xl bg-white px-5 py-4 font-semibold text-neutral-900 shadow-xl dark:bg-neutral-900 dark:text-white"
+        >
+          {{ t('exporting_collection') }}
+        </div>
+      </div>
+    </Teleport>
     <div
       v-if="mobilePanelOpen"
       class="fixed inset-0 z-40 bg-neutral-950/25 lg:hidden"
@@ -84,19 +99,25 @@
             class="grid min-h-0 gap-1.5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]"
           >
             <div
-              class="flex min-h-[12rem] min-w-0 items-stretch justify-center overflow-hidden rounded-xl bg-neutral-100/70 p-0.5 dark:bg-neutral-800/40"
+              class="flex min-h-[12rem] min-w-0 items-stretch justify-center overflow-hidden rounded-xl bg-neutral-100/70 p-0.5 lg:h-auto dark:bg-neutral-800/40"
+              :class="
+                viewMode === 'flat'
+                  ? 'h-[min(60vw,20rem)]'
+                  : 'h-[min(60dvh,34rem)]'
+              "
             >
               <SvgKeyboard
                 ref="keyboardEl"
                 class="h-full w-full"
                 :side="side"
                 :mode="viewMode"
+                @touch-hover="onBandoneonHover"
               >
                 <SvgButton
                   v-for="([x, y, tonal], idx) in keyPositions"
                   :key="idx"
-                  :selected="highlightedNotes[tonal]"
-                  :focused="gestureFocusNote === tonal"
+                  :selected="!isBatchExporting && highlightedNotes[tonal]"
+                  :focused="!isBatchExporting && gestureFocusNote === tonal"
                   :interactive-mode="interactionMode"
                   :gesture-active="gestureActive"
                   :gesture-mode="gestureMode"
@@ -110,12 +131,12 @@
                   :y="y"
                   :tonal="tonal"
                   :label="blankKeyboardExport ? '' : keyboardNoteLabel(tonal)"
-                  :color="color(tonal)"
+                  :color="blankKeyboardExport ? 'transparent' : color(tonal)"
                   :label-rotation="labelRotation"
                   @start="(options) => onBandoneonStart(tonal, options)"
                   @hover="onBandoneonHover(tonal)"
                 />
-                <template v-if="showScaleGuides">
+                <template v-if="showScaleGuides && !blankKeyboardExport">
                   <SvgPath
                     v-for="(guide, index) in scaleGuidePaths"
                     :key="`${guide.octave}-${index}`"
@@ -136,7 +157,6 @@
                 :tonic="tonic"
                 :scale-type="scaleType"
                 :chord-type="chordType"
-                :prefer-flats="showEnharmonics"
                 :treble-playable-notes="treblePlayableNotes"
                 :bass-playable-notes="bassPlayableNotes"
                 :active-notes="staffActiveNotes"
@@ -321,6 +341,9 @@ const { playNote, stopAll, stopNote } = useSynth();
 const keyboardEl = ref<typeof SvgKeyboard>();
 const exportingPdfCollection = ref(false);
 const exportingBlankKeyboards = ref(false);
+const isBatchExporting = computed(
+  () => exportingPdfCollection.value || exportingBlankKeyboards.value,
+);
 const blankKeyboardExport = ref(false);
 const bandoneonPanelEl = ref<HTMLDivElement | null>(null);
 const staffPanelEl = ref<HTMLDivElement | null>(null);
@@ -576,7 +599,7 @@ const onDownload = (format: 'pdf' | 'png' | 'svg') => {
 };
 
 async function onDownloadPdfCollection() {
-  if (exportingPdfCollection.value || !keyboardEl.value) return;
+  if (isBatchExporting.value || !keyboardEl.value) return;
 
   exportingPdfCollection.value = true;
   const originalState = {
@@ -639,7 +662,7 @@ async function onDownloadPdfCollection() {
           );
 
           const pdf = await keyboardEl.value?.exportPdfBlob();
-          if (!pdf) continue;
+          if (!pdf) throw new Error('Could not render a keyboard PDF.');
 
           const filename = buildKeyboardExportFilename({
             side: batchSide,
@@ -666,6 +689,9 @@ async function onDownloadPdfCollection() {
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  } catch (error) {
+    console.error('PDF collection export failed:', error);
+    window.alert(t('export_error'));
   } finally {
     store.side = originalState.side;
     store.direction = originalState.direction;
@@ -673,21 +699,20 @@ async function onDownloadPdfCollection() {
     store.tonic = originalState.tonic;
     store.chordType = originalState.chordType;
     store.scaleType = originalState.scaleType;
+    await nextTick();
     exportingPdfCollection.value = false;
   }
 }
 
 async function onDownloadBlankKeyboards() {
-  if (exportingBlankKeyboards.value || !keyboardEl.value) return;
+  if (isBatchExporting.value || !keyboardEl.value) return;
 
   exportingBlankKeyboards.value = true;
   const originalState = {
     chordType: chordType.value,
     direction: direction.value,
     scaleType: scaleType.value,
-    showColors: showColors.value,
     showEnharmonics: showEnharmonics.value,
-    showScaleGuides: showScaleGuides.value,
     side: side.value,
     tonic: tonic.value,
   };
@@ -700,8 +725,6 @@ async function onDownloadBlankKeyboards() {
     store.tonic = null;
     store.chordType = null;
     store.scaleType = null;
-    store.showColors = false;
-    showScaleGuides.value = false;
 
     for (const batchSide of ['left', 'right'] as const) {
       store.side = batchSide;
@@ -711,10 +734,9 @@ async function onDownloadBlankKeyboards() {
       );
 
       const pdf = await keyboardEl.value?.exportPdfBlob();
-      if (pdf) {
-        const sideName = batchSide === 'left' ? 'izquierda' : 'derecha';
-        zip.file(`teclado-vacio-${sideName}.pdf`, pdf);
-      }
+      if (!pdf) throw new Error('Could not render a blank keyboard PDF.');
+      const sideName = batchSide === 'left' ? 'izquierda' : 'derecha';
+      zip.file(`teclado-vacio-${sideName}.pdf`, pdf);
     }
 
     const archive = await zip.generateAsync({ type: 'blob' });
@@ -726,16 +748,18 @@ async function onDownloadBlankKeyboards() {
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  } catch (error) {
+    console.error('Blank keyboard export failed:', error);
+    window.alert(t('export_error'));
   } finally {
     blankKeyboardExport.value = false;
     store.side = originalState.side;
     store.direction = originalState.direction;
     store.showEnharmonics = originalState.showEnharmonics;
-    store.showColors = originalState.showColors;
     store.tonic = originalState.tonic;
     store.chordType = originalState.chordType;
     store.scaleType = originalState.scaleType;
-    showScaleGuides.value = originalState.showScaleGuides;
+    await nextTick();
     exportingBlankKeyboards.value = false;
   }
 }
@@ -835,27 +859,33 @@ function clearStaffScore() {
 }
 
 watch(side, () => {
+  if (isBatchExporting.value) return;
   keyboardOctaveShift.value = 0;
   syncKeyboardHandBaseOctave({ preserveEffective: false });
 });
 
 watch([side, direction], () => {
-  if (gestureActive.value || suppressSelectionReset.value) return;
+  if (
+    isBatchExporting.value ||
+    gestureActive.value ||
+    suppressSelectionReset.value
+  )
+    return;
   resetKeyboardSelection();
 });
 
 watch(scaleType, (next, previous) => {
-  if (next === previous) return;
+  if (isBatchExporting.value || next === previous) return;
   clearStaffScore();
 });
 
 watch(chordType, (next, previous) => {
-  if (next === previous) return;
+  if (isBatchExporting.value || next === previous) return;
   clearStaffScore();
 });
 
-watch([tonic, showEnharmonics], () => {
-  if (suppressSelectionReset.value) return;
+watch(tonic, () => {
+  if (isBatchExporting.value || suppressSelectionReset.value) return;
   clearStaffScore();
 });
 
@@ -874,12 +904,14 @@ watch(soundMode, () => {
 });
 
 watch([tonic, chordType, scaleType, showEnharmonics, showColors], () => {
+  if (isBatchExporting.value) return;
   syncKeyboardHandBaseOctave({ preserveEffective: true });
 });
 
 watch(
   [side, direction, tonic, chordType, scaleType, showEnharmonics, showColors],
   () => {
+    if (isBatchExporting.value) return;
     escapeResetArmed.value = false;
   },
 );
@@ -956,6 +988,7 @@ function playableNotesForHand(hand: 'left' | 'right') {
   const notes = getInstrumentNotesForSide(instrument.value, hand);
 
   return notes.filter((note) => {
+    if (harmonicFilterActive.value && !isHarmonicNote(note)) return false;
     if (pianoMutedNoteSet.value.has(note)) return false;
 
     if (hand === currentHand.value) {
@@ -1339,6 +1372,7 @@ function handleEscapeShortcut() {
 }
 
 useKeyboard({
+  isDisabled: () => isBatchExporting.value,
   onEscape: handleEscapeShortcut,
   onOpenSettings: handleOpenSettingsShortcut,
   play: {

@@ -189,30 +189,6 @@
                 </Button>
               </div>
             </div>
-
-            <div>
-              <label
-                class="block text-xs font-medium text-neutral-500 dark:text-neutral-400"
-              >
-                {{ t('sound_mode') }}
-              </label>
-              <div class="mt-1 grid w-full min-w-0 grid-cols-2 gap-2">
-                <Button
-                  class="w-full bg-white dark:bg-neutral-900"
-                  :aria-pressed="soundMode === 'short'"
-                  @click="soundMode = 'short'"
-                >
-                  {{ t('sound_short') }}
-                </Button>
-                <Button
-                  class="w-full bg-white dark:bg-neutral-900"
-                  :aria-pressed="soundMode === 'sustain'"
-                  @click="soundMode = 'sustain'"
-                >
-                  {{ t('sound_sustain') }}
-                </Button>
-              </div>
-            </div>
           </div>
         </section>
       </div>
@@ -289,8 +265,7 @@ const store = useStore();
 const settings = useSettingsStore();
 
 const { showColors } = storeToRefs(store);
-const { pitchNotation, locale, soundEnabled, soundMode, viewMode } =
-  storeToRefs(settings);
+const { pitchNotation, locale, soundEnabled, viewMode } = storeToRefs(settings);
 
 const { t } = useI18n({ useScope: 'global' });
 

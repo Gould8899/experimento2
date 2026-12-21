@@ -1,6 +1,7 @@
 <template>
   <g
     data-bandoneon-key="true"
+    :data-note="tonal"
     :class="{ selected, muted }"
     :style="groupStyle"
     @pointerdown="onPointerDown"

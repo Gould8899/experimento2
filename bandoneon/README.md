@@ -1,6 +1,9 @@
 # Bandoneon Workspace
 
-Responsive workspace for exploring the bandoneon keyboard, chords, scales and note practice.
+Responsive workspace for exploring the bandoneon keyboard, arpeggios, scales and note practice. Chord controls are not shown in this edition.
+
+For major and minor scales and arpeggios, staff notation follows the selected key.
+The sharps/flats buttons only change black-key labels.
 
 ![Screenshot](./screenshot.png)
 

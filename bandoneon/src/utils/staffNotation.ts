@@ -1,12 +1,33 @@
 import { Note } from 'tonal';
 import { scientificToHelmholtzNotation } from './helmholtz';
 import { scientificToSolfegeNotation } from './solfege';
+import type { ResolvedTonality } from './tonality';
 
 // Helpers for converting internal scientific pitch names to the notation
 // the user has selected (scientific, Helmholtz, or solfege) and for
 // normalising enharmonic spellings to the sharp/flat preference.
 
 type PitchNotation = 'scientific' | 'helmholtz' | 'solfege';
+
+export function spellNoteForTonality(
+  note: string,
+  tonality: ResolvedTonality | null,
+) {
+  const parsed = Note.get(note);
+  if (!tonality || parsed.midi === null || parsed.oct === undefined) {
+    return note;
+  }
+
+  const pitchClass = tonality.scale.find(
+    (candidate) => Note.get(candidate).chroma === parsed.chroma,
+  );
+  if (!pitchClass) return note;
+
+  const candidateMidi = Note.midi(`${pitchClass}${parsed.oct}`);
+  if (candidateMidi === null) return note;
+
+  return `${pitchClass}${parsed.oct + (parsed.midi - candidateMidi) / 12}`;
+}
 
 export function resolveStaffDisplayNote(note: string, preferFlats: boolean) {
   const normalizedNote = preferFlats ? Note.enharmonic(note) : note;
